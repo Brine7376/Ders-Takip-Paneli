@@ -44,11 +44,3 @@
 - **Google Gemini API:** Uygulamanın beyni olan yapay zeka.
 - **Local Storage:** Verilerin tamamen senin bilgisayarında, güvenli ve gizli.
 
----
-
-## 📄 Lisans
-
-Bu proje MIT lisansı ile lisanslanmıştır. Geliştirmeye ve kişiselleştirmeye açıktır!
-
----
-

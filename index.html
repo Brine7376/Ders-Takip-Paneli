@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html class="dark" lang="tr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Akıllı Panel - Kişisel Ders Asistanı</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts & Material Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#8c2bee",
+                        "secondary": "#3b82f6",
+                        "accent": "#f43f5e",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#0f1322",
+                        "panel-dark": "#1e2235",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        :root {
+            --primary: #8c2bee;
+            --primary-rgb: 140, 43, 238;
+            --secondary: #3b82f6;
+            --secondary-rgb: 59, 130, 246;
+            --accent: #f43f5e;
+            --bg-dark: #0f1322;
+            --panel-dark: #1e2235;
+        }
+
+        /* Theme Definitions */
+        .theme-emerald {
+            --primary: #10b981;
+            --primary-rgb: 16, 185, 129;
+            --secondary: #06b6d4;
+            --secondary-rgb: 6, 182, 212;
+            --accent: #f59e0b;
+        }
+
+        .theme-sunset {
+            --primary: #f43f5e;
+            --primary-rgb: 244, 63, 94;
+            --secondary: #f97316;
+            --secondary-rgb: 249, 115, 22;
+            --accent: #8b5cf6;
+        }
+
+        .theme-berry {
+            --primary: #d946ef;
+            --primary-rgb: 217, 70, 239;
+            --secondary: #8b5cf6;
+            --secondary-rgb: 139, 92, 246;
+            --accent: #10b981;
+        }
+
+        .theme-ocean {
+            --primary: #06b6d4;
+            --primary-rgb: 6, 182, 212;
+            --secondary: #3b82f6;
+            --secondary-rgb: 59, 130, 246;
+            --accent: #f43f5e;
+        }
+
+        .theme-amber {
+            --primary: #f59e0b;
+            --primary-rgb: 245, 158, 11;
+            --secondary: #d97706;
+            --secondary-rgb: 217, 119, 6;
+            --accent: #6d28d9;
+        }
+
+        /* Fix for Material Symbols rendering as text */
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined' !important;
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+            -moz-osx-font-smoothing: grayscale;
+            font-feature-settings: 'liga';
+            user-select: none;
+        }
+
+        .glass-panel {
+            background: rgba(30, 34, 53, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(var(--primary-rgb), 0.3);
+            border-radius: 10px;
+        }
+
+        .nav-link.active {
+            background: rgba(var(--primary-rgb), 0.15);
+            color: white;
+            border-right: 3px solid var(--primary);
+        }
+
+        /* Hover effect for Nav Links */
+        .nav-link:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.03);
+            color: white;
+        }
+
+        /* Ensure icon in button is aligned */
+        button .material-symbols-outlined {
+            font-size: 20px;
+            vertical-align: middle;
+        }
+
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fade-in 0.5s ease-out forwards;
+        }
+
+        /* Stats Icon Fix - Prevent ghost text */
+        .stats-bg-icon {
+            position: absolute;
+            right: -0.5rem;
+            bottom: -0.5rem;
+            font-size: 5rem !important;
+            opacity: 0.1 !important;
+            pointer-events: none;
+            z-index: 0;
+            color: inherit;
+        }
+
+        .theme-swatch {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        .theme-swatch.active {
+            border-color: white;
+            transform: scale(1.1);
+        }
+
+        .theme-swatch span {
+            display: none;
+        }
+
+        .theme-swatch.active span {
+            display: block;
+            font-size: 16px;
+            color: white;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        #notebook-area::selection {
+            background: var(--primary);
+            color: white;
+        }
+    </style>
+</head>
+
+<body class="bg-background-dark font-display text-slate-100 h-screen w-full flex overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-20 lg:w-64 border-r border-white/5 bg-black/20 flex flex-col shrink-0 transition-all z-20">
+        <div class="h-24 flex items-center justify-center lg:justify-start lg:px-8 border-b border-white/5 shrink-0">
+            <h1 class="text-2xl font-bold tracking-tight text-gradient hidden lg:block">Akıllı Panel</h1>
+        </div>
+
+        <nav class="flex-1 py-8 flex flex-col gap-2">
+            <button id="nav-dashboard"
+                class="nav-link active flex items-center justify-center lg:justify-start gap-4 px-0 lg:px-8 py-4 text-slate-400 hover:text-white transition-all w-full text-left"
+                onclick="App.switchView('dashboard')">
+                <span class="material-symbols-outlined shrink-0">dashboard</span>
+                <span class="font-bold hidden lg:block">Panel</span>
+            </button>
+            <button id="nav-tasks"
+                class="nav-link flex items-center justify-center lg:justify-start gap-4 px-0 lg:px-8 py-4 text-slate-400 hover:text-white transition-all w-full text-left"
+                onclick="App.switchView('tasks')">
+                <span class="material-symbols-outlined shrink-0">list_alt</span>
+                <span class="font-bold hidden lg:block">Görevler</span>
+            </button>
+            <button id="nav-pomodoro"
+                class="nav-link flex items-center justify-center lg:justify-start gap-4 px-0 lg:px-8 py-4 text-slate-400 hover:text-white transition-all w-full text-left"
+                onclick="App.switchView('pomodoro')">
+                <span class="material-symbols-outlined shrink-0">timer</span>
+                <span class="font-bold hidden lg:block">Pomodoro</span>
+            </button>
+            <button id="nav-notes"
+                class="nav-link flex items-center justify-center lg:justify-start gap-4 px-0 lg:px-8 py-4 text-slate-400 hover:text-white transition-all w-full text-left"
+                onclick="App.switchView('notes')">
+                <span class="material-symbols-outlined shrink-0">edit_note</span>
+                <span class="font-bold hidden lg:block">Notlarım</span>
+            </button>
+            <button id="nav-stats"
+                class="nav-link flex items-center justify-center lg:justify-start gap-4 px-0 lg:px-8 py-4 text-slate-400 hover:text-white transition-all w-full text-left"
+                onclick="App.switchView('stats')">
+                <span class="material-symbols-outlined shrink-0">monitoring</span>
+                <span class="font-bold hidden lg:block">İstatistikler</span>
+            </button>
+        </nav>
+
+        <div class="p-4 lg:p-6 border-t border-white/5 flex items-center justify-center lg:justify-start gap-3 shrink-0 cursor-pointer hover:bg-white/5 transition-all"
+            onclick="App.showSettings()">
+            <div
+                class="size-8 lg:size-10 rounded-full border border-white/10 bg-white/5 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-slate-400 !text-xl">settings</span>
+            </div>
+            <div class="hidden lg:flex flex-col">
+                <span class="text-xs font-bold text-white leading-tight">Ayarlar</span>
+                <span class="text-[10px] text-slate-500 leading-tight">Sıfırla & Yönet</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 flex flex-col h-full relative overflow-hidden">
+
+        <!-- Header -->
+        <header
+            class="h-24 px-6 md:px-10 border-b border-white/5 flex items-center justify-between z-10 shrink-0 bg-background-dark/80 backdrop-blur-md">
+            <div>
+                <h2 id="page-title" class="text-2xl font-bold">Panel</h2>
+                <div class="flex items-center gap-2 text-slate-400 text-sm mt-1">
+                    <span class="material-symbols-outlined text-xs">schedule</span>
+                    <span id="clock">Yükleniyor...</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4 hidden sm:flex">
+                <div class="glass-panel px-4 py-3 rounded-lg flex flex-col gap-2 border-primary/20 min-w-[200px]">
+                    <div class="flex justify-between items-center w-full">
+                        <div class="flex flex-col">
+                            <span class="text-[10px] uppercase tracking-widest text-slate-400">Serin</span>
+                            <span class="text-lg font-bold leading-none text-orange-400" id="streak-count">1 Gün</span>
+                        </div>
+                        <div class="w-[1px] h-6 bg-white/10 mx-2"></div>
+                        <div class="flex flex-col text-right">
+                            <span class="text-[10px] uppercase tracking-widest text-slate-400">Puanın</span>
+                            <span class="text-lg font-bold text-primary leading-none" id="header-score">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Views Container -->
+        <div class="flex-1 relative overflow-y-auto custom-scrollbar p-6 md:p-10">
+            <div class="max-w-7xl mx-auto space-y-8">
+
+                <!-- Dashboard View -->
+                <div id="dashboard-view" class="view space-y-8 animate-fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Quick Stats -->
+                        <div
+                            class="glass-panel p-6 rounded-xl border-l-4 border-l-primary flex flex-col justify-center">
+                            <h3 id="greeting" class="text-2xl font-bold mb-1">Merhaba! 👋</h3>
+                            <p class="text-slate-400">Bugün harika bir öğrenme günü!</p>
+                        </div>
+
+                        <!-- Mini Timer -->
+                        <div
+                            class="glass-panel p-6 rounded-xl border-l-4 border-l-orange-500 relative overflow-hidden group">
+                            <div class="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent"></div>
+                            <div class="relative z-10 flex flex-col items-center">
+                                <span class="text-3xl font-bold text-white mb-2 timer-display">25:00</span>
+                                <div class="flex gap-2">
+                                    <button
+                                        class="btn-gradient text-white text-xs px-4 py-1.5 rounded-full font-bold timer-toggle-btn"
+                                        onclick="Pomodoro.toggle()">Başlat</button>
+                                    <button
+                                        class="bg-white/5 hover:bg-white/10 text-white text-xs px-4 py-1.5 rounded-full font-bold"
+                                        onclick="Pomodoro.reset()">Sıfırla</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Circle -->
+                        <div
+                            class="glass-panel p-6 rounded-xl border-l-4 border-l-emerald-500 flex items-center justify-between">
+                            <div>
+                                <span
+                                    class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Tamamlanan</span>
+                                <h4 class="text-2xl font-bold" id="dashboard-completed-percent">0%</h4>
+                            </div>
+                            <div
+                                class="size-16 rounded-full border-4 border-emerald-500/20 flex items-center justify-center relative">
+                                <div id="progress-indicator"
+                                    class="size-16 rounded-full border-4 border-emerald-500 absolute -top-1 -left-1"
+                                    style="clip-path: inset(0 0 0 50%); transform: rotate(0deg);"></div>
+                                <span class="material-symbols-outlined text-emerald-400">task_alt</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Grid -->
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                        <div class="xl:col-span-2 space-y-6">
+                            <h3 class="text-lg font-semibold flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">list_alert</span>
+                                Yaklaşan Görevler
+                            </h3>
+                            <div id="dashboard-task-list" class="space-y-3">
+                                <!-- Tasks -->
+                            </div>
+                            <button
+                                class="w-full py-3 bg-white/5 hover:bg-white/10 border border-white/5 rounded-xl text-slate-400 text-sm font-medium transition-all"
+                                onclick="App.switchView('tasks')">Hepsini Gör</button>
+                        </div>
+
+                        <div class="space-y-6">
+                            <h3 class="text-lg font-semibold flex items-center gap-2">
+                                <span class="material-symbols-outlined text-secondary">analytics</span>
+                                Haftalık Performans
+                            </h3>
+                            <div class="glass-panel p-6 rounded-xl h-[300px]">
+                                <canvas id="miniChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tasks View -->
+                <div id="tasks-view" class="view hidden space-y-8">
+                    <section class="glass-panel p-8 rounded-2xl">
+                        <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">add_circle</span>
+                            Yeni Çalışma Görevi
+                        </h3>
+                        <form id="task-form" onsubmit="event.preventDefault(); App.addTask();">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-400 mb-2 ml-1 uppercase">Görev
+                                        Başlığı</label>
+                                    <input id="new-task-input" required autocomplete="off"
+                                        class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all"
+                                        placeholder="Örn: Newton Yasaları Çözümü" type="text" />
+                                </div>
+                                <div class="">
+                                    <label class="block text-xs font-bold text-slate-400 mb-2 ml-1 uppercase">Saat
+                                        (Tahmini)</label>
+                                    <input id="new-task-duration" min="0" step="0.1"
+                                        class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all"
+                                        placeholder="Örn: 1.5" type="number" />
+                                </div>
+                                <div class="">
+                                    <label class="block text-xs font-bold text-slate-400 mb-2 ml-1 uppercase">Soru
+                                        Sayısı</label>
+                                    <input id="new-task-questions" min="0"
+                                        class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all"
+                                        placeholder="Örn: 20" type="number" />
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-400 mb-2 ml-1 uppercase">Ders /
+                                        Kategori</label>
+                                    <select id="new-task-subject"
+                                        class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all appearance-none cursor-pointer">
+                                        <option value="Genel">Genel</option>
+                                        <option value="Matematik">Matematik</option>
+                                        <option value="Türkçe">Türkçe</option>
+                                        <option value="Fen Bilimleri">Fen Bilimleri</option>
+                                        <option value="Sosyal Bilgiler">Sosyal Bilgiler</option>
+                                        <option value="Yabancı Dil">Yabancı Dil</option>
+                                    </select>
+                                </div>
+                                <div class="md:col-span-2 md:flex md:items-end">
+                                    <button type="submit"
+                                        class="w-full btn-gradient text-white px-8 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-lg shadow-primary/20">
+                                        <span class="material-symbols-outlined">add_task</span>
+                                        Listeye Ekle
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="space-y-4">
+                        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                            <h3 class="text-lg font-semibold flex items-center gap-2">
+                                <span class="material-symbols-outlined text-secondary">list_alt</span>
+                                Tüm Görevler
+                            </h3>
+                            <div class="flex flex-col md:flex-row gap-3 items-center w-full md:w-auto">
+                                <!-- Search Box -->
+                                <div class="relative w-full md:w-64">
+                                    <span
+                                        class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-[18px]">search</span>
+                                    <input type="text" id="task-search" oninput="App.handleSearch(this.value)"
+                                        placeholder="Görevlerde ara..."
+                                        class="w-full bg-black/20 border border-white/10 rounded-full pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all placeholder:text-slate-500">
+                                </div>
+                                <!-- Filters -->
+                                <div class="flex bg-black/20 p-1 rounded-full border border-white/5 h-10 items-center justify-center"
+                                    id="filters">
+                                    <button
+                                        class="filter-btn px-6 py-1.5 rounded-full text-xs font-bold transition-all bg-primary text-white"
+                                        onclick="App.setFilter('all', this)">Hepsi</button>
+                                    <button
+                                        class="filter-btn px-6 py-1.5 rounded-full text-xs font-bold transition-all text-slate-400"
+                                        onclick="App.setFilter('pending', this)">Bekleyen</button>
+                                    <button
+                                        class="filter-btn px-6 py-1.5 rounded-full text-xs font-bold transition-all text-slate-400"
+                                        onclick="App.setFilter('completed', this)">Biten</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="main-task-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Tasks Card Format -->
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Pomodoro View -->
+                <div id="pomodoro-view" class="view hidden flex flex-col items-center justify-center min-h-[60vh]">
+                    <div
+                        class="glass-panel p-12 rounded-[3rem] text-center max-w-2xl w-full border-b-8 border-b-orange-500 shadow-2xl relative overflow-hidden">
+                        <div class="absolute -top-24 -left-24 size-48 bg-orange-500/10 rounded-full blur-3xl"></div>
+                        <div class="absolute -bottom-24 -right-24 size-48 bg-primary/10 rounded-full blur-3xl"></div>
+
+                        <h2 class="text-2xl font-bold text-orange-400 uppercase tracking-widest mb-8">Odak Zamanı</h2>
+                        <div id="pomodoro-big-display"
+                            class="text-[10rem] font-bold leading-none mb-4 timer-display text-gradient">25:00</div>
+                        <p id="pomodoro-mode-text" class="text-slate-400 font-medium mb-12">Çalışma vaktin geldi, derin
+                            bir nefes al.</p>
+
+                        <div class="flex gap-4 justify-center">
+                            <button
+                                class="btn-gradient text-white px-12 py-5 rounded-2xl font-bold text-xl flex items-center gap-3 hover:scale-105 transition-all timer-toggle-btn"
+                                onclick="Pomodoro.toggle()">
+                                <span class="material-symbols-outlined text-2xl">play_circle</span>
+                                <span class="btn-text">Başlat</span>
+                            </button>
+                            <button
+                                class="bg-white/5 hover:bg-white/10 text-white px-10 py-5 rounded-2xl font-bold text-xl flex items-center gap-3 transition-all"
+                                onclick="Pomodoro.reset()">
+                                <span class="material-symbols-outlined text-2xl">refresh</span>
+                                Sıfırla
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes View -->
+                <div id="notes-view" class="view hidden h-[calc(100vh-140px)]">
+                    <div class="glass-panel h-full p-8 rounded-3xl flex flex-col gap-6 relative overflow-hidden">
+                        <div class="flex items-center justify-between relative z-10">
+                            <div>
+                                <h1 class="text-3xl font-black text-white tracking-tight">Hızlı Notlar</h1>
+                                <p class="text-slate-500 text-sm mt-1">Düşüncelerini ve ders notlarını buraya karala.
+                                    Her şey otomatik kaydedilir.</p>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span id="notes-status"
+                                    class="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/20 uppercase tracking-widest flex items-center gap-2">
+                                    <span class="size-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Kaydedildi
+                                </span>
+                                <button onclick="App.clearNotes()"
+                                    class="size-10 rounded-xl bg-white/5 hover:bg-accent/10 text-slate-500 hover:text-accent transition-all flex items-center justify-center group"
+                                    title="Notları Temizle">
+                                    <span class="material-symbols-outlined text-xl">delete_sweep</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 relative z-10">
+                            <textarea id="notebook-area"
+                                class="w-full h-full bg-transparent border-none outline-none resize-none text-slate-200 text-lg leading-relaxed placeholder:text-slate-600 font-medium custom-scrollbar"
+                                placeholder="Not almaya başla..."></textarea>
+                        </div>
+
+                        <!-- Decorative element -->
+                        <div
+                            class="absolute -bottom-20 -right-20 size-80 bg-primary/10 blur-[100px] rounded-full pointer-events-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats View -->
+                <div id="stats-view" class="view hidden space-y-8">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Toplam Süre</span>
+                            <h4 class="text-3xl font-bold mt-2 text-primary" id="total-study-time">0 dk</h4>
+                            <span class="material-symbols-outlined stats-bg-icon text-primary">timer</span>
+                        </div>
+                        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Günlük Ort.</span>
+                            <h4 class="text-3xl font-bold mt-2 text-secondary" id="daily-average">0 dk</h4>
+                            <span class="material-symbols-outlined stats-bg-icon text-secondary">query_stats</span>
+                        </div>
+                        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Seanslar</span>
+                            <h4 class="text-3xl font-bold mt-2 text-accent" id="total-sessions">0</h4>
+                            <span class="material-symbols-outlined stats-bg-icon text-accent">history</span>
+                        </div>
+                        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Puan</span>
+                            <h4 class="text-3xl font-bold mt-2 text-emerald-400" id="study-score">0</h4>
+                            <span
+                                class="material-symbols-outlined stats-bg-icon text-emerald-400">workspace_premium</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="glass-panel p-8 rounded-2xl">
+                            <div class="flex items-center justify-between mb-8">
+                                <h3 class="text-xl font-bold flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-secondary">monitoring</span>
+                                    Zaman Analizi
+                                </h3>
+                                <div class="flex bg-black/20 p-1 rounded-full border border-white/5">
+                                    <button
+                                        class="chart-period-btn px-6 py-1.5 rounded-full text-xs font-bold transition-all text-slate-400"
+                                        onclick="App.setChartPeriod('day', this)">GÜN</button>
+                                    <button
+                                        class="chart-period-btn px-6 py-1.5 rounded-full text-xs font-bold transition-all bg-primary text-white"
+                                        onclick="App.setChartPeriod('week', this)">HAFTA</button>
+                                    <button
+                                        class="chart-period-btn px-6 py-1.5 rounded-full text-xs font-bold transition-all text-slate-400"
+                                        onclick="App.setChartPeriod('year', this)">YIL</button>
+                                </div>
+                            </div>
+                            <div class="h-[350px]">
+                                <canvas id="statsFullChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel p-8 rounded-2xl">
+                            <h3 class="text-xl font-bold flex items-center gap-2 mb-8">
+                                <span class="material-symbols-outlined text-primary">pie_chart</span>
+                                Ders Dağılımı
+                            </h3>
+                            <div class="h-[350px]">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal"
+        class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[1000] flex justify-center items-center p-6">
+        <div class="glass-panel p-8 rounded-3xl max-w-sm w-full animate-fade-in border border-white/5">
+            <h2 class="text-2xl font-bold mb-6">Ayarlar</h2>
+
+            <!-- Theme Selection -->
+            <div class="mb-8">
+                <label class="block text-xs font-bold text-slate-400 mb-4 uppercase tracking-widest">Görünüm ve
+                    Tema</label>
+                <div class="flex flex-wrap gap-4" id="theme-selector">
+                    <div class="theme-swatch active bg-[#8c2bee]" onclick="App.setTheme('default', this)"
+                        title="Premium Dark">
+                        <span class="material-symbols-outlined">check</span>
+                    </div>
+                    <div class="theme-swatch bg-[#10b981]" onclick="App.setTheme('emerald', this)"
+                        title="Zümrüt Ormanı">
+                        <span class="material-symbols-outlined">check</span>
+                    </div>
+                    <div class="theme-swatch bg-[#f43f5e]" onclick="App.setTheme('sunset', this)" title="Gün Batımı">
+                        <span class="material-symbols-outlined">check</span>
+                    </div>
+                    <div class="theme-swatch bg-[#d946ef]" onclick="App.setTheme('berry', this)" title="Yaban Mersini">
+                        <span class="material-symbols-outlined">check</span>
+                    </div>
+                    <div class="theme-swatch bg-[#06b6d4]" onclick="App.setTheme('ocean', this)"
+                        title="Okyanus Esintisi">
+                        <span class="material-symbols-outlined">check</span>
+                    </div>
+                    <div class="theme-swatch bg-[#f59e0b]" onclick="App.setTheme('amber', this)" title="Sıcak Kahve">
+                        <span class="material-symbols-outlined">check</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <label class="block text-xs font-bold text-slate-400 mb-4 uppercase tracking-widest">Pomodoro
+                    Ayarları</label>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-2">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-tight">Çalışma
+                            (Dakika)</span>
+                        <input type="number" id="setting-work-time" min="1" max="120" value="25"
+                            class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white font-bold outline-none focus:border-primary/50 transition-all" />
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-tight">Mola (Dakika)</span>
+                        <input type="number" id="setting-break-time" min="1" max="60" value="5"
+                            class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white font-bold outline-none focus:border-emerald-500/50 transition-all" />
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-col gap-3 mt-4">
+                <button
+                    class="w-full py-4 btn-gradient text-white rounded-xl font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
+                    onclick="App.saveAndCloseSettings()">
+                    <span class="material-symbols-outlined font-icon">save</span>
+                    Değişiklikleri Uygula
+                </button>
+                <div class="grid grid-cols-2 gap-3">
+                    <button
+                        class="py-3 bg-white/5 hover:bg-white/10 text-slate-400 rounded-xl font-bold transition-all text-xs"
+                        onclick="document.getElementById('settings-modal').classList.add('hidden')">İptal</button>
+                    <button
+                        class="py-3 bg-white/5 hover:bg-accent/20 text-accent rounded-xl font-bold transition-all text-xs flex items-center justify-center gap-1"
+                        onclick="if(confirm('Tüm verileriniz silinecek. Emin misiniz?')) { localStorage.clear(); location.reload(); }">
+                        <span class="material-symbols-outlined !text-sm">delete</span>
+                        Sıfırla
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/pomodoro.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+
+</html>
